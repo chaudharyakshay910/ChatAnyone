@@ -6,14 +6,12 @@ let waitingUser = null;
 const activeChats = new Map();
 
 bot.start((ctx) => {
-  ctx.reply(
-👋 Welcome to ChatAnyone!
+  ctx.reply(👋 Welcome to ChatAnyone!
 
 Commands:
 /find - Find a partner
 /next - Next partner
-/stop - Stop chat
-  );
+/stop - Stop chat);
 });
 
 bot.command("find", (ctx) => {
@@ -40,27 +38,6 @@ bot.command("find", (ctx) => {
 
   ctx.reply("✅ Partner found! Say hi 👋");
   bot.telegram.sendMessage(partner, "✅ Partner found! Say hi 👋");
-});
-
-bot.command("stop", (ctx) => {
-  const id = ctx.from.id;
-
-  if (waitingUser === id) {
-    waitingUser = null;
-    return ctx.reply("❌ Search cancelled.");
-  }
-
-  const partner = activeChats.get(id);
-
-  if (!partner) {
-    return ctx.reply("❌ You are not chatting.");
-  }
-
-  activeChats.delete(id);
-  activeChats.delete(partner);
-
-  ctx.reply("👋 Chat ended.");
-  bot.telegram.sendMessage(partner, "❌ Partner left the chat.");
 });
 
 bot.command("next", (ctx) => {
@@ -94,6 +71,27 @@ bot.command("next", (ctx) => {
   bot.telegram.sendMessage(newPartner, "✅ New partner found!");
 });
 
+bot.command("stop", (ctx) => {
+  const id = ctx.from.id;
+
+  if (waitingUser === id) {
+    waitingUser = null;
+    return ctx.reply("❌ Search cancelled.");
+  }
+
+  const partner = activeChats.get(id);
+
+  if (!partner) {
+    return ctx.reply("❌ You are not chatting.");
+  }
+
+  activeChats.delete(id);
+  activeChats.delete(partner);
+
+  ctx.reply("👋 Chat ended.");
+  bot.telegram.sendMessage(partner, "❌ Partner left the chat.");
+});
+
 bot.on("text", (ctx) => {
   const partner = activeChats.get(ctx.from.id);
 
@@ -104,3 +102,4 @@ bot.on("text", (ctx) => {
 
 bot.launch();
 console.log("Bot Started...");
+
